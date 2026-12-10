@@ -1,0 +1,50 @@
+# Agent orientation (project repo, OpenClaw)
+
+This repository uses the **AI-agent methodology** (plan → agree → implement; verify at the
+consumer-visible contract; the human owns external actions).
+
+> OpenClaw adds this file as project context when a session runs in a managed worktree of this repo,
+> after the agent workspace's own files (standing orders, memory). A coding harness started over ACP
+> reads its own project file: Codex reads this `AGENTS.md`; Claude Code reads `CLAUDE.md` (point it here
+> with a one-line `@AGENTS.md`). Keep it small and made of pointers.
+
+## Read first every session
+
+1. Machine role: `data/changes/s3-sync/IDENTITY.md` (if it exists): read it before any shared write.
+2. Live snapshot: `data/changes/STATUS.md`.
+3. Danger zones: `data/changes/SHARP_EDGES.md`.
+4. Full pack: `data/changes/ai-agent-methodology/OPENCLAW_ADAPTATION.md`.
+
+## Gates (non-negotiable)
+
+1. **Plan → agree → implement.** Write the plan (`$methodology-plan`) and stop for agreement.
+2. **History-first and status-first:** `$kg <ticket|topic>` (or the STATUS fallback), then `git` / `gh` state.
+3. **Contract-first:** reproduce and verify at the consumer-visible output, not an internal helper.
+4. **Frozen RED:** once a test is RED, do not weaken it; run `scripts/test_integrity_gate.py` before
+   claiming GREEN. Only the human approves a weakening.
+5. **Evidence before claims;** canary any instrument whose correct answer is silence.
+6. **The human owns external actions:** no push / PR / merge / deploy / stakeholder message unless asked
+   in this session. (The `git-gate` plugin enforces the git and PR part in OpenClaw `exec`.)
+7. **Sanitise added lines** before handoff: `$sanitise-diff`.
+
+## Sub-agents
+
+Spawn sub-agents (`sessions_spawn`) only for wide read-only exploration or for the extraction step of
+`$kg-refresh`. They never push, open PRs or message anyone.
+
+## Tool order (cheap → expensive, deterministic → probabilistic)
+
+- `codegraph_explore` first for "what is this / who calls it / blast radius"; treat its source as already read.
+- Serena `find_referencing_symbols` before any rename or delete.
+- grep / read only for literals, configs and docs.
+- Deterministic oracle (parser, schema check, `_diag_*.py`) before a model-driven diagnosis.
+- Playwright against the consumer-visible contract; Docker for deployed-image parity.
+
+## Do not load by default
+
+Per-ticket writeups, playbooks and long history under `data/changes/<id>/`: open on demand only.
+
+## Output contract
+
+Define here (one paragraph): what downstream consumers actually observe (API JSON, UI field, event,
+artifact). All bugs are reproduced and verified against that surface.
