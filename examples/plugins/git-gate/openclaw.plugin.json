@@ -1,0 +1,7 @@
+{
+  "id": "git-gate",
+  "name": "Git gate",
+  "description": "Blocks external git and PR actions in exec calls: the human owns push, PR, merge and release.",
+  "activation": { "onStartup": true },
+  "configSchema": { "type": "object", "additionalProperties": false }
+}

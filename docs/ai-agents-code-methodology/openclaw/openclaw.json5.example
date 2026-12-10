@@ -1,0 +1,53 @@
+// Methodology baseline for OpenClaw 2026.12.7. Merge into <state-dir>/openclaw.json (default ~/.openclaw)
+// with `openclaw config set ...` or by hand, then `openclaw config validate` and `openclaw gateway restart`.
+// Replace every /ABS/PATH before use. Rationale: ../OPENCLAW_ADAPTATION.md.
+{
+  agents: {
+    defaults: {
+      // The agent workspace holds the standing orders (AGENTS.md), SOUL.md, USER.md and memory.
+      // Keep it in a private git repo; it is not the project repo.
+      workspace: "/ABS/PATH/.openclaw/workspace",
+      subagents: {
+        maxConcurrent: 4, // caps the kg-refresh extraction fan-out
+        // model: "<provider>/<cheaper-model>",   // optional: cheaper model for read-only sub-agents
+      },
+      // Sandboxing is off by default. "non-main" sandboxes every session except the main one
+      // (sub-agents, cron runs, channel sessions). Needs Docker or another backend on the host.
+      sandbox: { mode: "non-main", workspaceAccess: "rw" },
+    },
+  },
+  tools: {
+    // The default on a fresh install is "full" (no prompts). "ask" runs allowlisted executables and
+    // asks a human on every miss; "auto" adds an auto-reviewer for coding sessions.
+    // Allowlists match the executable only: the git-gate plugin covers "git yes, git push no".
+    exec: { mode: "ask" },
+  },
+  skills: {
+    load: {
+      // The methodology skills (this kit) and the project's own skills, below workspace skills in precedence.
+      extraDirs: ["/ABS/PATH/methodology-kit/openclaw/skills", "/ABS/PATH/your-repo/skills"],
+    },
+  },
+  plugins: {
+    load: { paths: ["/ABS/PATH/methodology-kit/openclaw/plugins/git-gate"] },
+    entries: {
+      "git-gate": { enabled: true },
+      // ACP harnesses (Claude Code, Codex...) via `openclaw plugins install npm:@openclaw/acpx`.
+      // No TTY for prompts: approve reads only, and fail (not silently deny) on anything else.
+      acpx: { config: { permissionMode: "approve-reads", nonInteractivePermissions: "fail" } },
+    },
+  },
+  mcp: {
+    servers: {
+      // Same servers as the other volumes. Re-pin absolute paths on every machine.
+      codegraph: { command: "codegraph", args: ["serve", "--mcp", "--path", "/ABS/PATH/your-repo"] },
+      serena: {
+        command: "uvx",
+        args: ["--from", "git+https://github.com/oraios/serena", "serena", "start-mcp-server",
+               "--context", "agent", "--project", "/ABS/PATH/your-repo"],
+      },
+      context7: { command: "npx", args: ["-y", "@upstash/context7-mcp"] },
+      playwright: { command: "npx", args: ["-y", "@playwright/mcp@latest"] },
+    },
+  },
+}
